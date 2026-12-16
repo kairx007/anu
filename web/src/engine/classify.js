@@ -12,6 +12,8 @@ export function cropArea(box, width, height) {
     clamp((cy + half) / height), clamp((cx + half) / width)];
 }
 
+const MIN_GESTURE = 0.8;
+
 // Crops the hands from the full-resolution frame and names a gesture for each.
 // Expects a model that takes RGB in 0..1 and returns logits; confirm when it is trained.
 export async function classify(model, frame, hands) {
@@ -30,6 +32,8 @@ export async function classify(model, frame, hands) {
   const n = GESTURE_CLASSES.length;
   return hands.map((hand, i) => {
     const row = data.subarray(i * n, (i + 1) * n);
-    return { ...hand, gesture: GESTURE_CLASSES[row.indexOf(Math.max(...row))] };
+    const best = Math.max(...row);
+    // A guess the model is unsure of counts as no gesture.
+    return { ...hand, gesture: best > MIN_GESTURE ? GESTURE_CLASSES[row.indexOf(best)] : 'no_gesture' };
   });
 }
