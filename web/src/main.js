@@ -56,9 +56,7 @@ async function cacheForOffline() {
   // Saved too, so a slow phone can still switch to it offline.
   const spare = mode.detectorSmall
     ? [mode.detectorSmall, mode.detectorSmall.replace('model.json', 'group1-shard1of1.bin.gz')] : [];
-  // Workers fetch this themselves, so it is not in the list of loaded files.
-  const threads = self.crossOriginIsolated ? ['/wasm-threads.js'] : [];
-  active.postMessage({ urls: ['/', ...loaded, ...spare, ...threads] });
+  active.postMessage({ urls: ['/', ...loaded, ...spare] });
 }
 
 async function main() {
