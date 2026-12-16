@@ -1,0 +1,3 @@
+[submodule "ml/third_party/FastestDet"]
+	path = ml/third_party/FastestDet
+	url = https://github.com/dog-qiuqiu/FastestDet

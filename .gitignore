@@ -1,0 +1,22 @@
+# data and artefacts
+/data/
+artefacts/
+runs/
+*.pt
+*.pth
+*.onnx
+saved_model*/
+*.tflite
+!web/public/models/**
+# python
+.venv*/
+__pycache__/
+*.egg-info/
+# node
+node_modules/
+web/dist/
+# secrets
+.env
+*.pem
+kaggle.json
+.DS_Store
