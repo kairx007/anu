@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/export-student.yml
       - ml/scripts/05e_export_student.sh
+      - ml/models/**
 jobs:
   export:
     runs-on: ubuntu-latest
