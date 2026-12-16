@@ -10,7 +10,6 @@ One-time login: uvx --with six kaggle==2.2.5 auth login
 
 import argparse
 import base64
-import io
 import json
 import pathlib
 import re
@@ -50,7 +49,7 @@ subprocess.run([sys.executable, SRC + "/ml/scripts/{script}", *{script_args!r}],
 
 
 def kaggle(*args: str) -> str:
-    done = subprocess.run([*KAGGLE, *args], capture_output=True, text=True)
+    done = subprocess.run([*KAGGLE, *args], check=False, capture_output=True, text=True)
     if done.returncode:
         sys.exit(f"kaggle {' '.join(args)} failed:\n{done.stdout}{done.stderr}")
     return done.stdout
