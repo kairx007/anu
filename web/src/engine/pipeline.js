@@ -16,9 +16,9 @@ async function warmUp(model, size) {
   tf.dispose([zero, out]);
 }
 
-export async function createPipeline(modeKey, { onProgress } = {}) {
+export async function createPipeline(modeKey, { onProgress, rung = 's3' } = {}) {
   const mode = MODES[modeKey];
-  let detector = await loadModel(mode.detector, onProgress);
+  let detector = await loadModel(mode.detector.replace('/s3/', `/${rung}/`), onProgress);
   const gesture = mode.gesture ? await loadModel(mode.gesture, onProgress) : null;
   let size = mode.input;
   await warmUp(detector, size);
