@@ -9,7 +9,7 @@ work=artefacts/quick
 out=web/public/models/quick
 mkdir -p "$work"
 
-PATH="$(dirname "$ONNX_PY"):$PATH" onnx2tf -i "$src" -o "$work/saved_model" -fdosm -osd
+PATH="$(dirname "$ONNX_PY"):$PATH" onnx2tf -i "$src" -o "$work/saved_model" -tb tf_converter
 
 convert() {
   rung=$1; shift
