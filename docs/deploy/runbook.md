@@ -1,0 +1,18 @@
+# Deploy
+
+```bash
+aws login
+scripts/deploy.sh                                        # creates the stack the first time
+scripts/verify-deploy.sh https://<distribution>.cloudfront.net
+```
+
+This creates one private S3 bucket and one CloudFront distribution (stack `anu-site`) in your configured region. Check the S3 and CloudFront pricing pages, and consider an AWS Budgets alert.
+
+To remove everything after the event:
+
+```bash
+aws s3 rm s3://<bucket> --recursive
+aws cloudformation delete-stack --stack-name anu-site
+```
+
+Not set up yet: automatic deploys from GitHub (OIDC role and workflow).
