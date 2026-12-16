@@ -2,6 +2,18 @@
 export const GESTURE_CLASSES = ['palm', 'fist', 'thumbs_up', 'peace', 'one', 'no_gesture'];
 
 export const MODES = {
+  tiny: {
+    label: 'Ours',
+    available: true,
+    rungs: ['s3'],
+    // Our two-class detector and gesture model. ?input=288 loads the larger detector.
+    detector: '/models/tiny/s3/detector/model.json',
+    detectorSmall: null,
+    input: 256,
+    threshold: 0.5, // provisional: not yet chosen on validation images
+    classChannels: { person: 5, hand: 6 },
+    gesture: '/models/tiny/s3/gesture/model.json',
+  },
   quick: {
     label: 'Pretrained',
     available: true,

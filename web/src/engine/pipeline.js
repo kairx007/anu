@@ -19,10 +19,9 @@ async function warmUp(model, size) {
 export async function createPipeline(modeKey, { onProgress, rung = 's3' } = {}) {
   const mode = MODES[modeKey];
   let detector = await loadModel(mode.detector.replace('/s3/', `/${rung}/`), onProgress);
-  const gesture = mode.gesture ? await loadModel(mode.gesture, onProgress) : null;
+  let gesture = null; // loaded after the first detection, so the camera view is not held up
   let size = mode.input;
   await warmUp(detector, size);
-  if (gesture) await warmUp(gesture, 96);
   const smooth = createSmoother();
 
   async function step(video) {
@@ -59,6 +58,12 @@ export async function createPipeline(modeKey, { onProgress, rung = 's3' } = {}) 
 
   return {
     step,
+    async loadGesture() {
+      if (!mode.gesture || gesture) return;
+      const loaded = await loadModel(mode.gesture);
+      await warmUp(loaded, 96);
+      gesture = loaded;
+    },
     get size() {
       return size;
     },

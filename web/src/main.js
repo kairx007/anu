@@ -10,8 +10,13 @@ import { explain, statsView } from './ui/text.js';
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
 const wanted = params.get('mode'); // not remembered: the app always opens on Pretrained
-const modeKey = MODES[wanted]?.available ? wanted : 'quick';
+const modeKey = MODES[wanted]?.available ? wanted : 'tiny';
 const mode = MODES[modeKey];
+// ?input=288 loads our larger detector, ?threshold= changes the score cut-off.
+if (modeKey === 'tiny' && params.get('input') === '288') {
+  Object.assign(mode, { detector: '/models/tiny-288/s3/detector/model.json', input: 288 });
+}
+if (params.has('threshold')) mode.threshold = Number(params.get('threshold'));
 // ?input=352 loads the larger detector, to compare detection and speed.
 if (modeKey === 'quick' && params.get('input') === '352') {
   Object.assign(mode, { detector: '/models/quick/s3/detector/model.json', input: 352 });
@@ -152,6 +157,7 @@ async function main() {
   }, { onError: (e) => { message.textContent = explain(e); } });
 
   // Only after the first detection, so nothing competes with the model download.
+  await pipeline.loadGesture().catch((e) => { message.textContent = explain(e); });
   [sizes, results] = await Promise.all([json(`/models/${modeKey}/sizes.json`), json('/results.json')]);
   await cacheForOffline().catch((e) => console.warn('offline copy failed', e));
 }
