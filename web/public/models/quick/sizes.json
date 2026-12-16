@@ -12,11 +12,11 @@
   "s3": {
     "weights_bytes": 242126,
     "weights_gzip_bytes": 195132,
-    "model_json_bytes": 194435
+    "model_json_bytes": 197285
   },
   "small": {
     "weights_bytes": 242126,
     "weights_gzip_bytes": 195131,
-    "model_json_bytes": 194480
+    "model_json_bytes": 178909
   }
 }

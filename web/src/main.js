@@ -16,6 +16,10 @@ const mode = MODES[modeKey];
 if (modeKey === 'quick' && params.get('input') === '352') {
   Object.assign(mode, { detector: '/models/quick/s3/detector/model.json', input: 352 });
 }
+// ?input=352 loads the larger detector, to compare detection and speed.
+if (params.get('input') === '352') {
+  Object.assign(MODES.quick, { detector: '/models/quick/s3/detector/model.json', input: 352 });
+}
 const rung = mode.rungs.includes(params.get('rung')) ? params.get('rung') : mode.rungs.at(-1);
 
 // Switching reloads the page: the other mode's files are fetched only then.
