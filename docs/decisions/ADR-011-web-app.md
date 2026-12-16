@@ -9,7 +9,7 @@
 
 | Check | Result |
 |---|---|
-| Quick ready on "Slow 4G" emulation (1.44 Mbps, 562.5 ms), cache off, 5 runs | 3.9, 3.7, 3.7, 3.7, 3.7 s; median 3.7 s |
+| Quick ready on "Slow 4G" emulation (1.44 Mbps, 562.5 ms), cache off, 5 runs | 3.9, 3.8, 3.8, 3.8, 3.8 s; median 3.8 s |
 | Files requested on first load | page, script, s3 model, sizes.json, results.json |
 | Requests that are not GET or go to another origin | none |
 | Reload with the server stopped and HTTP cache cleared | works |

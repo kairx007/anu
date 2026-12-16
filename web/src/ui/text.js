@@ -8,17 +8,19 @@ export function explain(error) {
   return `Something went wrong: ${error.message}`;
 }
 
-export function statsText(s) {
-  const size = s.modelBytes ? `${(s.modelBytes / 1024).toFixed(0)} KB` : 'unknown size';
+// Words for the stats card: the frame rate, what is seen, short facts and, when open, details.
+export function statsView(s) {
+  const size = s.modelBytes ? `${(s.modelBytes / 1024).toFixed(0)} KB` : 'size unknown';
   const accuracy = s.accuracy == null ? 'accuracy not measured' : `AP ${s.accuracy.toFixed(2)}`;
-  const lines = [
-    `${s.device || 'phone not named'} · ${s.backend} · ${s.fps.toFixed(1)} fps · det ${s.timings.det.toFixed(0)} ms`,
-    `model ${size} (${s.rung}) · ready in ${(s.ready / 1000).toFixed(1)} s · ${accuracy}`,
-  ];
-  if (s.expanded) {
-    const t = s.timings;
-    lines.push(`input ${s.input} px · pre ${t.pre.toFixed(0)} · post ${t.post.toFixed(0)} · gesture ${t.cls.toFixed(0)} ms`,
-      `tensors ${s.tensors} · boxes ${s.boxes}`);
-  }
-  return lines.join('\n');
+  const t = s.timings;
+  return {
+    fps: s.fps.toFixed(1),
+    count: s.people === 1 ? '1 person' : `${s.people ?? 0} people`,
+    chips: [`model ${size}`, `ready in ${(s.ready / 1000).toFixed(1)} s`, s.backend, accuracy],
+    details: s.expanded
+      ? [`${s.device || 'phone not named'} · ${s.rung} · input ${s.input} px`,
+        `detector ${t.det.toFixed(0)} · pre ${t.pre.toFixed(0)} · post ${t.post.toFixed(0)} · gesture ${t.cls.toFixed(0)} ms`,
+        `tensors ${s.tensors}`].join('\n')
+      : '',
+  };
 }

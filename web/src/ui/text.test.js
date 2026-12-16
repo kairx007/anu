@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { explain, statsText } from './text.js';
+import { explain, statsView } from './text.js';
 
 describe('text', () => {
   it('explains a denied camera', () => {
     expect(explain({ name: 'NotAllowedError', message: '' })).toMatch(/denied/);
   });
   it('does not invent an accuracy', () => {
-    const text = statsText({ fps: 12, timings: { det: 50 }, ready: 3000, backend: 'webgl', rung: 's3' });
-    expect(text).toContain('accuracy not measured');
-    expect(text).toContain('12.0 fps');
+    const text = statsView({ fps: 12, timings: { det: 50 }, ready: 3000, backend: 'webgl', rung: 's3' });
+    expect(text.chips).toContain('accuracy not measured');
+    expect(text.fps).toBe('12.0');
+    expect(text.details).toBe('');
   });
 });

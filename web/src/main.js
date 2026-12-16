@@ -5,7 +5,7 @@ import { createMeter } from './engine/meter.js';
 import { MODES } from './engine/modes.js';
 import { createPipeline } from './engine/pipeline.js';
 import { draw } from './ui/draw.js';
-import { explain, statsText } from './ui/text.js';
+import { explain, statsView } from './ui/text.js';
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
@@ -31,11 +31,11 @@ function switcher(container, keys, current, name, label, enabled = () => true) {
   }
 }
 switcher($('#modes'), Object.keys(MODES), modeKey, 'mode',
-  (k) => (MODES[k].available ? MODES[k].label : `${MODES[k].label}: not trained yet`),
+  (k) => (MODES[k].available ? MODES[k].label : `${MODES[k].label} · soon`),
   (k) => MODES[k].available);
 if (params.has('demo')) {
   $('#rungs').hidden = false;
-  switcher($('#rungs'), mode.rungs, rung, 'rung', (k) => k.toUpperCase());
+  switcher($('#rungs'), mode.rungs, rung, 'rung', (k) => ({ s1: 'fp32', s2: 'fp16', s3: 'uint8' })[k]);
 }
 
 const device = $('#device');
@@ -82,12 +82,16 @@ async function main() {
   const ready = performance.now(); // counted from the start of the page load
   $('#progress').hidden = true;
   message.textContent = backend === 'wasm' ? 'WebGL is not in use; running on WASM.' : '';
-  stats.hidden = false;
+  $('#card').hidden = false;
 
   const meter = createMeter();
   document.addEventListener('visibilitychange', () => meter.reset());
   let expanded = false;
-  stats.onclick = () => { expanded = !expanded; };
+  stats.onclick = () => {
+    expanded = !expanded;
+    stats.setAttribute('aria-expanded', String(expanded));
+    $('#phone').hidden = !expanded;
+  };
   let sizes = null;
   let results = null;
 
@@ -96,12 +100,18 @@ async function main() {
     draw(canvas, boxes);
     meter.add(performance.now());
     if (!document.hidden && meter.shouldShrink()) await pipeline.shrink();
-    stats.textContent = statsText({
+    const view = statsView({
       device: device.value, backend, fps: meter.fps(), timings, ready, rung, expanded,
       modelBytes: sizes?.[rung] && sizes[rung].weights_gzip_bytes + sizes[rung].model_json_bytes,
       accuracy: results?.[modeKey]?.[rung]?.person_ap50,
-      input: pipeline.size, tensors: tf.memory().numTensors, boxes: boxes.length,
+      input: pipeline.size, tensors: tf.memory().numTensors,
+      people: boxes.filter((b) => b.cls === 'person').length,
     });
+    $('#fps').innerHTML = `${view.fps} <small>fps</small>`;
+    $('#count').textContent = view.count;
+    $('#chips').replaceChildren(...view.chips.map((text) =>
+      Object.assign(document.createElement('span'), { textContent: text })));
+    $('#details').textContent = view.details;
   }, { onError: (e) => { message.textContent = explain(e); } });
 
   // Only after the first detection, so nothing competes with the model download.
