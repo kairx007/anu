@@ -21,7 +21,9 @@ export async function classify(model, frame, hands) {
     const image = tf.expandDims(tf.cast(frame, 'float32'), 0);
     const crops = tf.image.cropAndResize(image, hands.map((h) => cropArea(h, width, height)),
       hands.map(() => 0), [96, 96]);
-    return tf.softmax(model.execute(tf.div(crops, 255)));
+    // The exported graph takes one crop at a time.
+    const logits = tf.split(tf.div(crops, 255), hands.length).map((crop) => model.execute(crop));
+    return tf.softmax(tf.concat(logits));
   });
   const data = await probabilities.data();
   probabilities.dispose();

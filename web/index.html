@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="data:," />
-    <link rel="preload" as="fetch" crossorigin href="/models/quick/s3/detector/model.json" />
-    <link rel="preload" as="fetch" crossorigin href="/models/quick/s3/detector/group1-shard1of1.bin.gz" />
+    <link rel="preload" as="fetch" crossorigin href="/models/quick/small/detector/model.json" />
+    <link rel="preload" as="fetch" crossorigin href="/models/quick/small/detector/group1-shard1of1.bin.gz" />
     <title>anu</title>
     <style>
       :root { --glass: rgb(18 20 24 / 72%); --line: rgb(255 255 255 / 14%); --dim: #a7adb8; --accent: #4ade80; }
@@ -25,6 +25,9 @@
       .segmented button { min-height: 36px; padding: 6px 18px; border-radius: 99px; }
       .segmented button[aria-pressed='true'] { background: #fff; color: #000; font-weight: 600; }
       .segmented button:disabled { color: var(--dim); opacity: 0.6; cursor: default; }
+      .note { max-width: 420px; margin: 0; padding: 4px 12px; border-radius: 12px; background: var(--glass); color: var(--dim); font-size: 12px; text-align: center; }
+      video.mirrored { transform: scaleX(-1); }
+      #flip { align-self: flex-end; min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--glass); backdrop-filter: blur(12px); }
       .card { width: min(100%, 420px); border: 1px solid var(--line); border-radius: 18px; background: var(--glass); backdrop-filter: blur(12px); }
       #stats { display: block; width: 100%; padding: 14px 16px; text-align: left; }
       .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -51,6 +54,7 @@
       <nav id="rungs" class="segmented" aria-label="Model size" hidden></nav>
     </header>
     <main id="panel">
+      <button id="flip" type="button" hidden>Switch camera</button>
       <div id="loading" class="card">
         <p id="message" role="status">Starting camera and model…</p>
         <progress id="progress" max="1" value="0"></progress>

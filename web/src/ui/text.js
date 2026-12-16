@@ -11,7 +11,7 @@ export function explain(error) {
 // Words for the stats card: the frame rate, what is seen, short facts and, when open, details.
 export function statsView(s) {
   const size = s.modelBytes ? `${(s.modelBytes / 1024).toFixed(0)} KB` : 'size unknown';
-  const accuracy = s.accuracy == null ? 'accuracy not measured' : `AP ${s.accuracy.toFixed(2)}`;
+  const accuracy = s.accuracy == null ? 'accuracy not measured' : `person AP50 ${s.accuracy.toFixed(2)}`;
   const t = s.timings;
   return {
     fps: s.fps.toFixed(1),

@@ -3,25 +3,27 @@ export const GESTURE_CLASSES = ['palm', 'fist', 'thumbs_up', 'peace', 'one', 'no
 
 export const MODES = {
   quick: {
-    label: 'Quick',
+    label: 'Pretrained',
     available: true,
-    rungs: ['s1', 's2', 's3'],
-    detector: '/models/quick/s3/detector/model.json',
-    detectorSmall: null, // 288 px graph, not exported yet
-    input: 352,
+    rungs: ['s3'],
+    // 288 px: 352 px was too slow on the test phone (ADR-016).
+    detector: '/models/quick/small/detector/model.json',
+    detectorSmall: null,
+    input: 288,
     threshold: 0.65, // the model authors' value; 0.5 gave far more false boxes (ADR-011)
     classChannels: { person: 5 },
     gesture: null,
   },
   full: {
-    label: 'Full',
-    available: false, // models not trained yet
-    rungs: ['s3'],
-    detector: '/models/full/s3/detector/model.json',
+    label: 'Trained',
+    available: false, // not deployed: files are kept in web/models-trained (ADR-015)
+    rungs: ['s2'], // fp16
+    format: 'yolo',
+    detector: '/models/full/s2/detector/model.json',
     detectorSmall: null,
-    input: 352,
-    threshold: 0.5, // to be chosen on the validation set once trained
-    classChannels: { person: 5, hand: 6 },
-    gesture: '/models/full/s3/gesture/model.json',
+    input: 384,
+    threshold: 0.4, // to be checked on the validation set
+    classes: ['person', 'hand'],
+    gesture: '/models/full/s2/gesture/model.json',
   },
 };

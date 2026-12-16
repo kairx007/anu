@@ -9,11 +9,10 @@ import { explain, statsView } from './ui/text.js';
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
-const wanted = params.get('mode') ?? localStorage.getItem('mode');
+const wanted = params.get('mode'); // not remembered: the app always opens on Pretrained
 const modeKey = MODES[wanted]?.available ? wanted : 'quick';
 const mode = MODES[modeKey];
-const rung = mode.rungs.includes(params.get('rung')) ? params.get('rung') : 's3';
-localStorage.setItem('mode', modeKey);
+const rung = mode.rungs.includes(params.get('rung')) ? params.get('rung') : mode.rungs.at(-1);
 
 // Switching reloads the page: the other mode's files are fetched only then.
 function switcher(container, keys, current, name, label, enabled = () => true) {
@@ -30,9 +29,10 @@ function switcher(container, keys, current, name, label, enabled = () => true) {
     container.append(button);
   }
 }
-switcher($('#modes'), Object.keys(MODES), modeKey, 'mode',
-  (k) => (MODES[k].available ? MODES[k].label : `${MODES[k].label} · soon`),
-  (k) => MODES[k].available);
+// Only deployed modes get a button, and a single button is no choice.
+const deployed = Object.keys(MODES).filter((k) => MODES[k].available);
+if (deployed.length > 1) switcher($('#modes'), deployed, modeKey, 'mode', (k) => MODES[k].label);
+else $('#modes').hidden = true;
 if (params.has('demo')) {
   $('#rungs').hidden = false;
   switcher($('#rungs'), mode.rungs, rung, 'rung', (k) => ({ s1: 'fp32', s2: 'fp16', s3: 'uint8' })[k]);
@@ -53,7 +53,10 @@ async function cacheForOffline() {
   const { active } = await navigator.serviceWorker.ready;
   const loaded = performance.getEntriesByType('resource').map((e) => e.name)
     .filter((url) => url.startsWith(location.origin));
-  active.postMessage({ urls: ['/', ...loaded] });
+  // Saved too, so a slow phone can still switch to it offline.
+  const spare = mode.detectorSmall
+    ? [mode.detectorSmall, mode.detectorSmall.replace('model.json', 'group1-shard1of1.bin.gz')] : [];
+  active.postMessage({ urls: ['/', ...loaded, ...spare] });
 }
 
 async function main() {
@@ -64,25 +67,49 @@ async function main() {
   if (!navigator.mediaDevices) throw new Error('The camera needs an https:// address.');
 
   // Camera, backend and model load side by side; the picture shows as soon as it can.
-  const camera = navigator.mediaDevices
-    .getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } } })
-    .then(async (stream) => {
-      video.srcObject = stream;
-      await video.play();
-    });
+  let facing = localStorage.getItem('camera') === 'user' ? 'user' : 'environment';
+  let switching = false;
+  const openCamera = async (side) => {
+    video.srcObject = await navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: side, width: { ideal: 640 }, height: { ideal: 480 } } });
+    await video.play();
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    facing = side;
+    video.classList.toggle('mirrored', side === 'user');
+    localStorage.setItem('camera', side);
+  };
+  const camera = openCamera(facing);
   const model = initBackend(params.get('backend')).then(async (backend) => ({
     backend,
     pipeline: await createPipeline(modeKey, { rung, onProgress: (p) => { $('#progress').value = p; } }),
   }));
   const [, { backend, pipeline }] = await Promise.all([camera, model]);
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  draw(canvas, (await pipeline.step(video)).boxes);
+  draw(canvas, (await pipeline.step(video)).boxes, facing === 'user');
   const ready = performance.now(); // counted from the start of the page load
   $('#progress').hidden = true;
   message.textContent = backend === 'wasm' ? 'WebGL is not in use; running on WASM.' : '';
   $('#card').hidden = false;
+  const flip = $('#flip');
+  flip.hidden = false;
+  flip.onclick = async () => {
+    const previous = facing;
+    switching = true;
+    flip.disabled = true;
+    message.textContent = '';
+    // Many phones cannot open the second camera until the first one is released.
+    video.srcObject.getTracks().forEach((track) => track.stop());
+    try {
+      await openCamera(previous === 'user' ? 'environment' : 'user');
+    } catch (e) {
+      message.textContent = explain(e);
+      await openCamera(previous);
+    }
+    meter.reset();
+    switching = false;
+    flip.disabled = false;
+  };
 
   const meter = createMeter();
   document.addEventListener('visibilitychange', () => meter.reset());
@@ -96,14 +123,16 @@ async function main() {
   let results = null;
 
   startLoop(video, async () => {
+    if (switching || !video.videoWidth) return;
     const { boxes, timings } = await pipeline.step(video);
-    draw(canvas, boxes);
+    if (switching) return;
+    draw(canvas, boxes, facing === 'user');
     meter.add(performance.now());
     if (!document.hidden && meter.shouldShrink()) await pipeline.shrink();
     const view = statsView({
       device: device.value, backend, fps: meter.fps(), timings, ready, rung, expanded,
       modelBytes: sizes?.[rung] && sizes[rung].weights_gzip_bytes + sizes[rung].model_json_bytes,
-      accuracy: results?.[modeKey]?.[rung]?.person_ap50,
+      accuracy: results?.[modeKey]?.[pipeline.size === 288 ? 'small' : rung]?.person_ap50,
       input: pipeline.size, tensors: tf.memory().numTensors,
       people: boxes.filter((b) => b.cls === 'person').length,
     });

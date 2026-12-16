@@ -22,6 +22,7 @@ for (const arg of modes) {
   const disk = files.reduce((s, f) => s + statSync(f).size, 0);   // gz shards + model.json
   const first = page + files.reduce((s, f) => s + wire(f), 0);
   console.log(`${name}: models ${(disk / 1024).toFixed(1)} KB on disk, first load ${(first / 1024).toFixed(1)} KB`);
-  if (disk >= MODEL_LIMIT || first > FIRST_LOAD_LIMIT) ok = false;
+  // Full is the large comparison option, loaded only when picked, so it has no limit.
+  if (name !== 'full' && (disk >= MODEL_LIMIT || first > FIRST_LOAD_LIMIT)) ok = false;
 }
 process.exit(ok ? 0 : 1);
