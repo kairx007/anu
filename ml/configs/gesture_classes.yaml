@@ -1,0 +1,2 @@
+# Order matters: it is the classifier output order.
+gestures: [palm, fist, thumbs_up, peace, one, no_gesture]

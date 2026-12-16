@@ -1,0 +1,5 @@
+# Training scripts unpack data.tar here before use.
+path: /tmp/anu-data/yolo
+train: images/train
+val: images/val
+names: {0: person, 1: hand}
