@@ -3,7 +3,7 @@ export const GESTURE_CLASSES = ['palm', 'fist', 'thumbs_up', 'peace', 'one', 'no
 
 export const MODES = {
   quick: {
-    label: 'Quick',
+    label: 'Pretrained',
     available: true,
     rungs: ['s1', 's2', 's3'],
     detector: '/models/quick/s3/detector/model.json',
@@ -14,14 +14,15 @@ export const MODES = {
     gesture: null,
   },
   full: {
-    label: 'Full',
-    available: false, // models not trained yet
-    rungs: ['s3'],
-    detector: '/models/full/s3/detector/model.json',
+    label: 'Trained',
+    available: false, // switch on once the exported models are in public/models/full
+    rungs: ['s2'], // fp16
+    format: 'yolo',
+    detector: '/models/full/s2/detector/model.json',
     detectorSmall: null,
-    input: 352,
-    threshold: 0.5, // to be chosen on the validation set once trained
-    classChannels: { person: 5, hand: 6 },
-    gesture: '/models/full/s3/gesture/model.json',
+    input: 384,
+    threshold: 0.4, // to be checked on the validation set
+    classes: ['person', 'hand'],
+    gesture: '/models/full/s2/gesture/model.json',
   },
 };

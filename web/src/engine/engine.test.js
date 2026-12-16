@@ -1,3 +1,4 @@
+import { decodeYolo, unpad } from './decode.js';
 import { describe, expect, it } from 'vitest';
 import { cropArea } from './classify.js';
 import { decode } from './decode.js';
@@ -63,4 +64,12 @@ describe('cropArea', () => {
     const [y1, x1, y2, x2] = cropArea({ x: 0.4, y: 0.4, w: 0.2, h: 0.1 }, 100, 100);
     expect([x1, y1, x2, y2].map((v) => Math.round(v * 100))).toEqual([36, 31, 64, 59]);
   });
+});
+
+it('reads YOLO output in either layout and undoes the padding', () => {
+  // two anchors, channels first: cx, cy, w, h, person, hand
+  const data = [96, 10, 48, 10, 192, 4, 96, 4, 0.1, 0.2, 0.9, 0.1];
+  const boxes = decodeYolo(data, { shape: [1, 6, 2], size: 384, classes: ['person', 'hand'], threshold: 0.5 });
+  expect(boxes).toEqual([{ cls: 'hand', score: 0.9, x: 0, y: 0, w: 0.5, h: 0.25 }]);
+  expect(unpad(boxes, 640, 480)[0].h).toBeCloseTo(1 / 3);
 });

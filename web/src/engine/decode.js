@@ -23,3 +23,30 @@ export function decode(data, { grid, channels, classChannels, threshold = 0.5 })
   }
   return boxes;
 }
+
+// YOLO11 output: [1, 4 + classes, anchors] (or transposed): cx, cy, w, h in input pixels, then
+// class scores. Boxes come back as fractions of the square input.
+export function decodeYolo(data, { shape, size, classes, threshold }) {
+  const channels = 4 + classes.length;
+  const channelsFirst = shape[1] === channels;
+  const anchors = channelsFirst ? shape[2] : shape[1];
+  const at = (a, c) => data[channelsFirst ? c * anchors + a : a * channels + c];
+  const boxes = [];
+  for (let a = 0; a < anchors; a++) {
+    let best = 0;
+    for (let c = 1; c < classes.length; c++) if (at(a, 4 + c) > at(a, 4 + best)) best = c;
+    const score = at(a, 4 + best);
+    if (!(score > threshold)) continue;
+    const w = at(a, 2) / size;
+    const h = at(a, 3) / size;
+    boxes.push({ cls: classes[best], score, x: at(a, 0) / size - w / 2, y: at(a, 1) / size - h / 2, w, h });
+  }
+  return boxes;
+}
+
+// Boxes found on a frame padded to a square (right or bottom) back to fractions of the frame.
+export function unpad(boxes, width, height) {
+  const side = Math.max(width, height);
+  const [sx, sy] = [side / width, side / height];
+  return boxes.map((b) => ({ ...b, x: b.x * sx, y: b.y * sy, w: b.w * sx, h: b.h * sy }));
+}

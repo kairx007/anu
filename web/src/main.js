@@ -12,7 +12,7 @@ const params = new URLSearchParams(location.search);
 const wanted = params.get('mode') ?? localStorage.getItem('mode');
 const modeKey = MODES[wanted]?.available ? wanted : 'quick';
 const mode = MODES[modeKey];
-const rung = mode.rungs.includes(params.get('rung')) ? params.get('rung') : 's3';
+const rung = mode.rungs.includes(params.get('rung')) ? params.get('rung') : mode.rungs.at(-1);
 localStorage.setItem('mode', modeKey);
 
 // Switching reloads the page: the other mode's files are fetched only then.
