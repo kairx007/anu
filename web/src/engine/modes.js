@@ -10,7 +10,7 @@ export const MODES = {
     detector: '/models/quick/small/detector/model.json',
     detectorSmall: null,
     input: 288,
-    threshold: 0.65, // the model authors' value; 0.5 gave far more false boxes (ADR-011)
+    threshold: 0.8, // asked for: count a person only above 80%
     classChannels: { person: 5 },
     gesture: null,
   },
