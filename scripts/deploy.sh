@@ -13,7 +13,7 @@ output() {
 bucket=$(output BucketName)
 
 (cd web && npm ci --silent && npm run build)
-node scripts/check-size.mjs web/dist quick=models/quick/s3 full=models/full/s3
+node scripts/check-size.mjs web/dist quick=models/quick/s3 full=models/full/s2
 
 forever='public,max-age=31536000,immutable'
 # Only assets/ has hashed names, so only those may be cached for good.
