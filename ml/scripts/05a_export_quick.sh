@@ -26,4 +26,5 @@ PATH="$(dirname "$ONNX_PY"):$PATH" onnx2tf -i "$work/small.onnx" -o "$work/saved
 rm -rf "$out/small"; mkdir -p "$out/small/detector"
 "$TFJS_BIN/tensorflowjs_converter" --input_format=tf_saved_model --signature_name=serving_default \
   --quantize_uint8 --weight_shard_size_bytes=4194304 "$work/saved_small" "$out/small/detector"
+python3 ml/scripts/05d_split_shuffle.py "$out/s3/detector/model.json" "$out/small/detector/model.json"
 python3 ml/scripts/05_pack.py "$out"
