@@ -9,11 +9,10 @@ import { explain, statsView } from './ui/text.js';
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
-const wanted = params.get('mode') ?? localStorage.getItem('mode');
+const wanted = params.get('mode'); // not remembered: the app always opens on Pretrained
 const modeKey = MODES[wanted]?.available ? wanted : 'quick';
 const mode = MODES[modeKey];
 const rung = mode.rungs.includes(params.get('rung')) ? params.get('rung') : mode.rungs.at(-1);
-localStorage.setItem('mode', modeKey);
 
 // Switching reloads the page: the other mode's files are fetched only then.
 function switcher(container, keys, current, name, label, enabled = () => true) {

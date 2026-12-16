@@ -5,10 +5,11 @@ export const MODES = {
   quick: {
     label: 'Pretrained',
     available: true,
-    rungs: ['s1', 's2', 's3'],
-    detector: '/models/quick/s3/detector/model.json',
-    detectorSmall: '/models/quick/small/detector/model.json', // 288 px
-    input: 352,
+    rungs: ['s3'],
+    // 288 px: 352 px was too slow on the test phone (ADR-016).
+    detector: '/models/quick/small/detector/model.json',
+    detectorSmall: null,
+    input: 288,
     threshold: 0.65, // the model authors' value; 0.5 gave far more false boxes (ADR-011)
     classChannels: { person: 5 },
     gesture: null,

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="data:," />
-    <link rel="preload" as="fetch" crossorigin href="/models/quick/s3/detector/model.json" />
-    <link rel="preload" as="fetch" crossorigin href="/models/quick/s3/detector/group1-shard1of1.bin.gz" />
+    <link rel="preload" as="fetch" crossorigin href="/models/quick/small/detector/model.json" />
+    <link rel="preload" as="fetch" crossorigin href="/models/quick/small/detector/group1-shard1of1.bin.gz" />
     <title>anu</title>
     <style>
       :root { --glass: rgb(18 20 24 / 72%); --line: rgb(255 255 255 / 14%); --dim: #a7adb8; --accent: #4ade80; }
@@ -51,7 +51,7 @@
     <header>
       <div class="brand"><b>anu</b><span class="private">on-device · nothing uploaded</span></div>
       <nav id="modes" class="segmented" aria-label="Mode"></nav>
-      <p class="note">Trained is our original full-size model, shown only to compare accuracy. It is outside the 5 s download target.<br />People (AP50, 500 test photos): Pretrained 0.51, Trained 0.65. Hands and gestures: Trained only.</p>
+      <p class="note">Trained is our original full-size model, shown only to compare accuracy. It is outside the 5 s download target.<br />People (AP50, 500 test photos): Pretrained 0.40, Trained 0.65. Hands and gestures: Trained only.</p>
       <nav id="rungs" class="segmented" aria-label="Model size" hidden></nav>
     </header>
     <main id="panel">
