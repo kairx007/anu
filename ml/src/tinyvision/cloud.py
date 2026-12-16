@@ -4,6 +4,7 @@ import argparse
 import os
 import pathlib
 import subprocess
+import tarfile
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 
@@ -54,3 +55,14 @@ def record_commit(folder: pathlib.Path) -> str:
                          capture_output=True, text=True, check=True).stdout.strip()
     (folder / "RUN_COMMIT").write_text(sha + "\n")
     return sha
+
+
+def unpack(name: str, scratch: pathlib.Path, roots=("/kaggle/input",)) -> None:
+    """Find an archive among the attached inputs and unpack it into `scratch`."""
+    for root in roots:
+        for archive in sorted(pathlib.Path(root).rglob(name)):
+            scratch.mkdir(parents=True, exist_ok=True)
+            with tarfile.open(archive) as tar:
+                tar.extractall(scratch, filter="data")
+            return
+    raise FileNotFoundError(f"{name} not found; attach the data notebook's output")
