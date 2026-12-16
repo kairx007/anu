@@ -1,0 +1,7 @@
+{
+  "s3": {
+    "weights_bytes": 292720,
+    "weights_gzip_bytes": 237768,
+    "model_json_bytes": 223305
+  }
+}
