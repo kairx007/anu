@@ -1,6 +1,6 @@
 # Deploy
 
-**Current host: Amplify.** Run `aws login`, then `scripts/deploy-amplify.sh`. The CloudFront steps below need a verified account.
+**Current host: Amplify.** Once per app, set the headers WASM threads need: `aws amplify update-app --app-id <id> --custom-headers file://infra/amplify-headers.yml`. Run `aws login`, then `scripts/deploy-amplify.sh`. The CloudFront steps below need a verified account.
 
 ```bash
 aws login

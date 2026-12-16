@@ -56,7 +56,9 @@ async function cacheForOffline() {
   // Saved too, so a slow phone can still switch to it offline.
   const spare = mode.detectorSmall
     ? [mode.detectorSmall, mode.detectorSmall.replace('model.json', 'group1-shard1of1.bin.gz')] : [];
-  active.postMessage({ urls: ['/', ...loaded, ...spare] });
+  // Workers fetch this themselves, so it is not in the list of loaded files.
+  const threads = self.crossOriginIsolated ? ['/wasm-threads.js'] : [];
+  active.postMessage({ urls: ['/', ...loaded, ...spare, ...threads] });
 }
 
 async function main() {
@@ -89,7 +91,7 @@ async function main() {
   draw(canvas, (await pipeline.step(video)).boxes, facing === 'user');
   const ready = performance.now(); // counted from the start of the page load
   $('#progress').hidden = true;
-  message.textContent = backend === 'wasm' ? 'WebGL is not in use; running on WASM.' : '';
+  message.textContent = '';
   $('#card').hidden = false;
   const flip = $('#flip');
   flip.hidden = false;

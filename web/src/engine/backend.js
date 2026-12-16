@@ -5,9 +5,11 @@ import wasm from '@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm.wasm?url'
 import simd from '@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm-simd.wasm?url';
 import threaded from '@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm-threaded-simd.wasm?url';
 
-// WebGL first; WASM if WebGL is missing or broken, or with ?backend=wasm.
+// Phones use WASM, computers WebGL; ?backend=wasm or ?backend=webgl overrides.
+// WASM runs on several cores only when the server sends the COOP and COEP headers.
 export async function initBackend(wanted) {
-  if (wanted !== 'wasm' && (await tf.setBackend('webgl').catch(() => false))) {
+  const phone = navigator.userAgentData?.mobile ?? /Android|iPhone|iPad/.test(navigator.userAgent);
+  if ((wanted ?? (phone ? 'wasm' : 'webgl')) !== 'wasm' && (await tf.setBackend('webgl').catch(() => false))) {
     await tf.ready();
     return 'webgl';
   }
@@ -18,5 +20,6 @@ export async function initBackend(wanted) {
   });
   await tf.setBackend('wasm');
   await tf.ready();
-  return 'wasm';
+  // Plain 'wasm' in the stats card means one core.
+  return self.crossOriginIsolated ? 'wasm threads' : 'wasm';
 }
