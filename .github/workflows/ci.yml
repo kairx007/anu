@@ -20,3 +20,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: pipx run ruff check ml
+      - run: python3 -m unittest discover -s ml/tests -v
