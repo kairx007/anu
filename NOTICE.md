@@ -1,8 +1,8 @@
 # Third-party credits
 
-- **FastestDet**, BSD-3-Clause, https://github.com/dog-qiuqiu/FastestDet, commit 50473cd155cb088aa4a99e64ff6a4b3c24fa07e1. The models under `web/public/models/quick/` are converted from its released COCO weights.
-- **Ultralytics YOLO11n**, AGPL-3.0, used only as the original-model baseline.
-- **HaGRID**, a variant of CC BY-SA 4.0 (read the dataset's licence PDF before shipping models trained on it).
+- **FastestDet**, BSD-3-Clause, https://github.com/dog-qiuqiu/FastestDet, commit 50473cd155cb088aa4a99e64ff6a4b3c24fa07e1. Our detector under `web/public/models/tiny/` and `tiny-288/` starts from its released COCO weights and is retrained on person and hand.
+- **Ultralytics YOLO11**, AGPL-3.0. YOLO11s added missing person boxes to the dataset. A YOLO11n model we trained is the teacher whose detections are merged into our detector's training labels; its converted files are in `web/models-trained/` and are not deployed. Check the AGPL terms before distributing either model.
+- **HaGRID**, a variant of CC BY-SA 4.0 (read the dataset's licence PDF before shipping models trained on it). Its YOLOv10n hand detector added missing hand boxes to COCO images.
 - **COCO**, annotations CC BY 4.0; images keep their own Flickr terms.
 
 ## FastestDet licence
