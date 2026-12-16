@@ -50,7 +50,7 @@ def atomic_save(path: pathlib.Path, write) -> None:
 
 def record_commit(folder: pathlib.Path) -> str:
     """Write the code version of this run next to its outputs."""
-    sha = subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+    sha = os.environ.get("ANU_COMMIT") or subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
                          capture_output=True, text=True, check=True).stdout.strip()
     (folder / "RUN_COMMIT").write_text(sha + "\n")
     return sha

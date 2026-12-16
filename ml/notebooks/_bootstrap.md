@@ -2,7 +2,15 @@
 
 Each notebook clones this repository and calls one script. Code lives in the repository, not in the notebook.
 
-## One-time setup (Kaggle)
+## Run from the terminal (preferred)
+One-time: verify your phone number on kaggle.com, then `uvx --with six kaggle==2.2.5 auth login`.
+
+```bash
+scripts/kaggle-run.py 00_dummy_job.py
+```
+It uploads the committed `ml/` code as a private Kaggle script, waits, and downloads the output to `artefacts/`. No GitHub token is needed. Colab has no such tool, so use its notebook by hand.
+
+## One-time setup (running the notebooks by hand)
 1. Settings: verify your phone number. This unlocks the GPU.
 2. GitHub: create a fine-grained token with **read-only Contents** access to `kairx007/anu` only.
 3. In each notebook: Add-ons, Secrets, add `GITHUB_TOKEN`. In Colab use the key icon in the sidebar.
