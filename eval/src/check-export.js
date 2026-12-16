@@ -8,6 +8,8 @@ import { gunzipSync } from 'node:zlib';
 import * as tf from '@tensorflow/tfjs-core';
 import '@tensorflow/tfjs-backend-wasm';
 import { loadGraphModel } from '@tensorflow/tfjs-converter';
+import { decode } from '../../web/src/engine/decode.js';
+import { nms } from '../../web/src/engine/nms.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'anu-'));
 const py = `
@@ -42,18 +44,12 @@ function fromDisk(modelDir) {
   };
 }
 
-// Cells whose person score (obj^0.6 * p^0.4) passes the threshold.
-function people(out, grid, threshold = 0.4) {
-  const found = [];
-  for (let i = 0; i < grid * grid; i++) {
-    const score = out[i * 85] ** 0.6 * out[i * 85 + 5] ** 0.4;
-    if (score > threshold) found.push([i, +score.toFixed(3)]);
-  }
-  return found;
-}
+// Person boxes, found with the same code the app runs.
+const people = (out, grid) =>
+  nms(decode(out, { grid, channels: 85, classChannels: { person: 5 }, threshold: 0.4 }));
 
 await tf.setBackend('wasm');
-console.log('reference person cells', people(ref, 22).length);
+console.log('reference people', people(ref, 22).length);
 for (const rung of ['s1', 's2', 's3']) {
   const model = await loadGraphModel(fromDisk(`web/public/models/quick/${rung}/detector`));
   const run = async (size, data) => {
@@ -73,11 +69,5 @@ for (const rung of ['s1', 's2', 's3']) {
   }
   console.log(rung, 'input', JSON.stringify(model.inputs[0].shape), 'output', JSON.stringify(shape),
     'mean diff', (sum / ref.length).toFixed(5), 'max diff', max.toFixed(3),
-    'person cells', people(data, 22).length);
-  try {
-    const small = await run(288, new Float32Array(288 * 288 * 3));
-    console.log(rung, '288 input ->', JSON.stringify(small.shape));
-  } catch (e) {
-    console.log(rung, '288 input fails:', e.message.slice(0, 160));
-  }
+    'people', people(data, 22).length);
 }

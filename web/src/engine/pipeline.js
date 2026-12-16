@@ -1,0 +1,71 @@
+import * as tf from '@tensorflow/tfjs-core';
+import { classify } from './classify.js';
+import { decode } from './decode.js';
+import { loadModel } from './loader.js';
+import { MODES } from './modes.js';
+import { nms } from './nms.js';
+import { detectorInput } from './preprocess.js';
+import { createSmoother } from './smooth.js';
+
+const MAX_HANDS = 2;
+
+async function warmUp(model, size) {
+  const zero = tf.zeros([1, size, size, 3]);
+  const out = model.execute(zero);
+  await out.data();
+  tf.dispose([zero, out]);
+}
+
+export async function createPipeline(modeKey, { onProgress } = {}) {
+  const mode = MODES[modeKey];
+  let detector = await loadModel(mode.detector, onProgress);
+  const gesture = mode.gesture ? await loadModel(mode.gesture, onProgress) : null;
+  let size = mode.input;
+  await warmUp(detector, size);
+  if (gesture) await warmUp(gesture, 96);
+  const smooth = createSmoother();
+
+  async function step(video) {
+    const t0 = performance.now();
+    const frame = tf.browser.fromPixels(video);
+    const input = detectorInput(frame, size);
+    const t1 = performance.now();
+    const output = detector.execute(input);
+    const data = await output.data();
+    const t2 = performance.now();
+    const [, grid, , channels] = output.shape;
+    let boxes = nms(decode(data, { grid, channels, classChannels: mode.classChannels }));
+    const t3 = performance.now();
+    if (gesture) {
+      const hands = boxes.filter((b) => b.cls === 'hand').slice(0, MAX_HANDS);
+      const named = smooth(await classify(gesture, frame, hands));
+      boxes = [...boxes.filter((b) => b.cls !== 'hand'), ...named];
+    }
+    tf.dispose([frame, input, output]);
+    return {
+      boxes,
+      timings: { pre: t1 - t0, det: t2 - t1, post: t3 - t2, cls: performance.now() - t3 },
+    };
+  }
+
+  return {
+    step,
+    get size() {
+      return size;
+    },
+    // Switches to the 288 px detector. Returns false if this mode has none.
+    async shrink() {
+      if (!mode.detectorSmall || size === 288) return false;
+      const small = await loadModel(mode.detectorSmall);
+      await warmUp(small, 288);
+      const old = detector;
+      [detector, size] = [small, 288];
+      old.dispose();
+      return true;
+    },
+    dispose() {
+      detector.dispose();
+      gesture?.dispose();
+    },
+  };
+}
