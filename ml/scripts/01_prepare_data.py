@@ -7,7 +7,6 @@ Run the whole thing on a small slice first:  --limit 40
 
 import argparse
 import collections
-import concurrent.futures as futures
 import hashlib
 import json
 import pathlib
@@ -17,6 +16,7 @@ import sys
 import tarfile
 import urllib.request
 import zipfile
+from concurrent import futures
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from tinyvision import cloud, data
@@ -107,7 +107,7 @@ def stage_coco(args, root: pathlib.Path) -> None:
         coco = COCO(folder / "annotations" / f"instances_{part}2017.json")
         person = coco.getCatIds(catNms=["person"])[0]
 
-        def people(image_id):
+        def people(image_id, coco=coco, person=person):
             anns = coco.loadAnns(coco.getAnnIds(imgIds=image_id, catIds=[person]))
             return [a for a in anns if not a["iscrowd"]]
 
