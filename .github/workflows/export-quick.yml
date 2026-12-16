@@ -7,7 +7,7 @@ on:
       - .github/workflows/export-quick.yml
       - ml/scripts/05a_export_quick.sh
       - ml/scripts/05_pack.py
-      - ml/scripts/05b_export_small_onnx.py
+      - ml/scripts/05b_export_fast_onnx.py
       - ml/requirements/export-*.txt
 jobs:
   export:

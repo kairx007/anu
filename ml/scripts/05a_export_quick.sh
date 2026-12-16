@@ -19,11 +19,15 @@ convert() {
 }
 convert s1
 convert s2 --quantize_float16
-convert s3 --quantize_uint8
-# 288 px graph for phones that cannot hold the frame rate at 352 px.
-"$ONNX_PY" ml/scripts/05b_export_small_onnx.py 288 "$work/small.onnx"
-PATH="$(dirname "$ONNX_PY"):$PATH" onnx2tf -i "$work/small.onnx" -o "$work/saved_small" -tb tf_converter
-rm -rf "$out/small"; mkdir -p "$out/small/detector"
-"$TFJS_BIN/tensorflowjs_converter" --input_format=tf_saved_model --signature_name=serving_default \
-  --quantize_uint8 --weight_shard_size_bytes=4194304 "$work/saved_small" "$out/small/detector"
+# What the app loads: s3 (352 px) and small (288 px), with the cheaper channel shuffle.
+fast() {
+  rung=$1 size=$2
+  "$ONNX_PY" ml/scripts/05b_export_fast_onnx.py "$size" "$work/$rung.onnx"
+  PATH="$(dirname "$ONNX_PY"):$PATH" onnx2tf -i "$work/$rung.onnx" -o "$work/saved_$rung" -tb tf_converter
+  rm -rf "$out/$rung"; mkdir -p "$out/$rung/detector"
+  "$TFJS_BIN/tensorflowjs_converter" --input_format=tf_saved_model --signature_name=serving_default \
+    --quantize_uint8 --weight_shard_size_bytes=4194304 "$work/saved_$rung" "$out/$rung/detector"
+}
+fast s3 352
+fast small 288
 python3 ml/scripts/05_pack.py "$out"
