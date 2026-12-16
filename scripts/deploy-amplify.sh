@@ -7,7 +7,7 @@ app=$(aws amplify list-apps --query "apps[?name=='anu'].appId" --output text)
 [ -n "$app" ] || { echo "no Amplify app named anu in $AWS_REGION" >&2; exit 1; }
 
 (cd web && npm ci --silent && npm run build)
-node scripts/check-size.mjs web/dist quick=models/quick/small full=models/full/s2
+node scripts/check-size.mjs web/dist tiny=models/tiny full=models/full/s2
 zip=$(mktemp -d)/site.zip
 (cd web/dist && zip -qr "$zip" .)
 

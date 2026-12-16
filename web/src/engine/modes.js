@@ -2,17 +2,18 @@
 export const GESTURE_CLASSES = ['palm', 'fist', 'thumbs_up', 'peace', 'one', 'no_gesture'];
 
 export const MODES = {
-  quick: {
-    label: 'Pretrained',
+  tiny: {
+    label: 'Ours',
     available: true,
     rungs: ['s3'],
-    // 288 px: 352 px was too slow on the test phone (ADR-016).
-    detector: '/models/quick/small/detector/model.json',
+    // Our two-class detector and gesture model. ?input=288 loads the larger detector.
+    detector: '/models/tiny/s3/detector/model.json',
     detectorSmall: null,
-    input: 288,
-    threshold: 0.8, // asked for: count a person only above 80%
-    classChannels: { person: 5 },
-    gesture: null,
+    input: 256,
+    threshold: 0.5, // provisional: not yet chosen on validation images
+    classChannels: { person: 5, hand: 6 },
+    minScore: { person: 0.8 }, // stricter than threshold, asked for to cut false people
+    gesture: '/models/tiny/s3/gesture/model.json',
   },
   full: {
     label: 'Trained',

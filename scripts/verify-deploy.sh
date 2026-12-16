@@ -10,10 +10,10 @@ check() { # label, headers, pattern
 page=$(headers "$url/")
 check 'page is served' "$page" '^http/[0-9.]+ 200'
 check 'page is not cached for long' "$page" '^cache-control: no-cache'
-weights=$(headers "$url/models/quick/s3/detector/group1-shard1of1.bin.gz")
+weights=$(headers "$url/models/tiny/s3/detector/group1-shard1of1.bin.gz")
 check 'weights are served' "$weights" '^content-type: application/octet-stream'
 if grep -q '^content-encoding' <<<"$weights"; then echo 'FAIL  weights have a content-encoding'; failed=1; fi
-check 'model.json is compressed' "$(headers "$url/models/quick/s3/detector/model.json")" '^content-encoding: br'
+check 'model.json is compressed' "$(headers "$url/models/tiny/s3/detector/model.json")" '^content-encoding: br'
 script=$(curl -sS "$url/" | grep -oE '/assets/[^"]+\.js' | head -1)
 check 'app script is compressed' "$(headers "$url$script")" '^content-encoding: br'
 check 'http redirects to https' "$(headers "http://${url#https://}/")" '^location: https://'

@@ -1,4 +1,4 @@
-// node scripts/check-size.mjs web/dist quick=models/quick/s3 full=models/full/s3
+// node scripts/check-size.mjs web/dist tiny=models/tiny full=models/full/s3
 import { readdirSync, statSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
