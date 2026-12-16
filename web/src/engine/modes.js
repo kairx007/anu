@@ -12,6 +12,7 @@ export const MODES = {
     input: 256,
     threshold: 0.5, // provisional: not yet chosen on validation images
     classChannels: { person: 5, hand: 6 },
+    minScore: { person: 0.8 }, // stricter than threshold, asked for to cut false people
     gesture: '/models/tiny/s3/gesture/model.json',
   },
   quick: {
@@ -24,6 +25,7 @@ export const MODES = {
     input: 288,
     threshold: 0.65, // the model authors' value; 0.5 gave far more false boxes (ADR-011)
     classChannels: { person: 5 },
+    minScore: { person: 0.8 },
     gesture: null,
   },
   full: {
