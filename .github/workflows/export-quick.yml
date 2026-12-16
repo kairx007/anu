@@ -1,0 +1,27 @@
+name: export-quick
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/export-quick.yml
+      - ml/scripts/05a_export_quick.sh
+      - ml/scripts/05_pack.py
+      - ml/requirements/export-*.txt
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install both converter environments
+        run: |
+          python -m venv .venv-onnx && .venv-onnx/bin/pip install -q -r ml/requirements/export-onnx.txt
+          python -m venv .venv-tfjs && .venv-tfjs/bin/pip install -q -r ml/requirements/export-tfjs.txt
+      - name: Convert
+        run: ONNX_PY="$PWD/.venv-onnx/bin/python" TFJS_BIN="$PWD/.venv-tfjs/bin" ml/scripts/05a_export_quick.sh
+      - uses: actions/upload-artifact@v5
+        with: { name: quick-models, path: web/public/models/quick }
