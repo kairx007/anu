@@ -7,7 +7,7 @@ export const MODES = {
     available: true,
     rungs: ['s1', 's2', 's3'],
     detector: '/models/quick/s3/detector/model.json',
-    detectorSmall: null, // 288 px graph, not exported yet
+    detectorSmall: '/models/quick/small/detector/model.json', // 288 px
     input: 352,
     threshold: 0.65, // the model authors' value; 0.5 gave far more false boxes (ADR-011)
     classChannels: { person: 5 },

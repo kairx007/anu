@@ -65,8 +65,14 @@ export async function createPipeline(modeKey, { onProgress, rung = 's3' } = {}) 
     // Switches to the 288 px detector. Returns false if this mode has none.
     async shrink() {
       if (!mode.detectorSmall || size === 288) return false;
-      const small = await loadModel(mode.detectorSmall);
-      await warmUp(small, 288);
+      let small;
+      try {
+        small = await loadModel(mode.detectorSmall);
+        await warmUp(small, 288);
+      } catch (e) {
+        console.warn('smaller model not loaded, keeping the current one', e);
+        return false;
+      }
       const old = detector;
       [detector, size] = [small, 288];
       old.dispose();

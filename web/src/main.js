@@ -53,7 +53,10 @@ async function cacheForOffline() {
   const { active } = await navigator.serviceWorker.ready;
   const loaded = performance.getEntriesByType('resource').map((e) => e.name)
     .filter((url) => url.startsWith(location.origin));
-  active.postMessage({ urls: ['/', ...loaded] });
+  // Saved too, so a slow phone can still switch to it offline.
+  const spare = mode.detectorSmall
+    ? [mode.detectorSmall, mode.detectorSmall.replace('model.json', 'group1-shard1of1.bin.gz')] : [];
+  active.postMessage({ urls: ['/', ...loaded, ...spare] });
 }
 
 async function main() {

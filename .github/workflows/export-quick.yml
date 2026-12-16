@@ -7,6 +7,7 @@ on:
       - .github/workflows/export-quick.yml
       - ml/scripts/05a_export_quick.sh
       - ml/scripts/05_pack.py
+      - ml/scripts/05b_export_small_onnx.py
       - ml/requirements/export-*.txt
 jobs:
   export:
@@ -21,6 +22,7 @@ jobs:
         run: |
           python -m venv .venv-onnx && .venv-onnx/bin/pip install -q -r ml/requirements/export-onnx.txt
           python -m venv .venv-tfjs && .venv-tfjs/bin/pip install -q -r ml/requirements/export-tfjs.txt
+          .venv-onnx/bin/pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - name: Convert
         run: ONNX_PY="$PWD/.venv-onnx/bin/python" TFJS_BIN="$PWD/.venv-tfjs/bin" ml/scripts/05a_export_quick.sh
       - uses: actions/upload-artifact@v5
