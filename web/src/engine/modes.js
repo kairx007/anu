@@ -16,7 +16,7 @@ export const MODES = {
   },
   full: {
     label: 'Trained',
-    available: true,
+    available: false, // not deployed: files are kept in web/models-trained (ADR-015)
     rungs: ['s2'], // fp16
     format: 'yolo',
     detector: '/models/full/s2/detector/model.json',

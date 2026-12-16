@@ -29,9 +29,10 @@ function switcher(container, keys, current, name, label, enabled = () => true) {
     container.append(button);
   }
 }
-switcher($('#modes'), Object.keys(MODES), modeKey, 'mode',
-  (k) => (MODES[k].available ? MODES[k].label : `${MODES[k].label} · soon`),
-  (k) => MODES[k].available);
+// Only deployed modes get a button, and a single button is no choice.
+const deployed = Object.keys(MODES).filter((k) => MODES[k].available);
+if (deployed.length > 1) switcher($('#modes'), deployed, modeKey, 'mode', (k) => MODES[k].label);
+else $('#modes').hidden = true;
 if (params.has('demo')) {
   $('#rungs').hidden = false;
   switcher($('#rungs'), mode.rungs, rung, 'rung', (k) => ({ s1: 'fp32', s2: 'fp16', s3: 'uint8' })[k]);

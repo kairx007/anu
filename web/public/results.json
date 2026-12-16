@@ -1,11 +1,16 @@
 {
   "quick": {
-    "s1": { "person_ap50": 0.51 },
-    "s2": { "person_ap50": 0.51 },
-    "s3": { "person_ap50": 0.51 },
-    "small": { "person_ap50": 0.404 }
-  },
-  "full": {
-    "s2": { "person_ap50": 0.653, "hand_ap50": 0.998 }
+    "s1": {
+      "person_ap50": 0.51
+    },
+    "s2": {
+      "person_ap50": 0.51
+    },
+    "s3": {
+      "person_ap50": 0.51
+    },
+    "small": {
+      "person_ap50": 0.404
+    }
   }
 }

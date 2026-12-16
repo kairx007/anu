@@ -4,7 +4,7 @@
 set -euo pipefail
 : "${ONNX_PY:?}" "${TFJS_BIN:?}"
 work=artefacts/trained
-out=web/public/models/full
+out=web/models-trained
 rm -rf "$out/s2"
 
 convert() {

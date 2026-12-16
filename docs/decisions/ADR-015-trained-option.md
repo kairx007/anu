@@ -11,3 +11,5 @@ Person and hand AP50 on the frozen test set (500 photos each), measured on 2026-
 | YOLO11n teacher | 384 | 0.653 | 0.998 |
 
 Gesture teacher: 99.8% on 612 test crops cut with the labelled hand boxes.
+
+**Removed from the public site on 2026-12-16.** The converted files are kept in `web/models-trained/`. To bring the option back, move them to `web/public/models/full/`, set `full.available` in `modes.js`, and restore the accuracy numbers in `results.json`.

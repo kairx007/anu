@@ -24,4 +24,4 @@ jobs:
       - name: Convert
         run: ONNX_PY="$PWD/.venv-onnx/bin/python" TFJS_BIN="$PWD/.venv-tfjs/bin" ml/scripts/05c_export_trained.sh
       - uses: actions/upload-artifact@v5
-        with: { name: trained-models, path: web/public/models/full }
+        with: { name: trained-models, path: web/models-trained }
