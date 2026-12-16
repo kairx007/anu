@@ -12,7 +12,7 @@ export const MODES = {
     input: 256,
     threshold: 0.5, // provisional: not yet chosen on validation images
     classChannels: { person: 5, hand: 6 },
-    minScore: { person: 0.8 }, // stricter than threshold, asked for to cut false people
+    minScore: { person: 0.8, hand: 0.8 }, // stricter than threshold, asked for to cut false boxes
     gesture: '/models/tiny/s3/gesture/model.json',
   },
   full: {

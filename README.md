@@ -16,7 +16,7 @@ cd web && npm ci && npm run dev     # then open http://localhost:5173/
 
 On a phone, forward port 5173 in `chrome://inspect/#devices` and open the same URL (the camera needs `localhost` or HTTPS).
 
-URL options: `?input=288` uses the larger detector, `?threshold=` sets the score cut-off (people must also score above 0.8), `?backend=wasm` or `?backend=webgl` forces the engine.
+URL options: `?input=288` uses the larger detector, `?threshold=` sets the score cut-off (people and hands must also score above 0.8), `?backend=wasm` or `?backend=webgl` forces the engine.
 
 ## Results
 
