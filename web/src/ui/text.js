@@ -16,7 +16,13 @@ export function statsView(s) {
   return {
     fps: s.fps.toFixed(1),
     count: s.people === 1 ? '1 person' : `${s.people ?? 0} people`,
-    chips: [`model ${size}`, `ready in ${(s.ready / 1000).toFixed(1)} s`, s.backend, accuracy],
+    chips: [
+      ...(s.device ? [s.device] : []),
+      `model ${size}`,
+      `ready in ${(s.ready / 1000).toFixed(1)} s`,
+      s.backend,
+      accuracy,
+    ],
     details: s.expanded
       ? [`${s.device || 'phone not named'} · ${s.rung} · input ${s.input} px`,
         `detector ${t.det.toFixed(0)} · pre ${t.pre.toFixed(0)} · post ${t.post.toFixed(0)} · gesture ${t.cls.toFixed(0)} ms`,
