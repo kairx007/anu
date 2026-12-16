@@ -15,7 +15,7 @@ export const MODES = {
   },
   full: {
     label: 'Trained',
-    available: false, // switch on once the exported models are in public/models/full
+    available: true,
     rungs: ['s2'], // fp16
     format: 'yolo',
     detector: '/models/full/s2/detector/model.json',

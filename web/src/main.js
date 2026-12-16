@@ -132,7 +132,7 @@ async function main() {
     const view = statsView({
       device: device.value, backend, fps: meter.fps(), timings, ready, rung, expanded,
       modelBytes: sizes?.[rung] && sizes[rung].weights_gzip_bytes + sizes[rung].model_json_bytes,
-      accuracy: results?.[modeKey]?.[rung]?.person_ap50,
+      accuracy: results?.[modeKey]?.[pipeline.size === 288 ? 'small' : rung]?.person_ap50,
       input: pipeline.size, tensors: tf.memory().numTensors,
       people: boxes.filter((b) => b.cls === 'person').length,
     });
