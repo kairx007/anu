@@ -4,3 +4,4 @@ pycocotools
 pyyaml
 tqdm
 numpy
+huggingface_hub

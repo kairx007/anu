@@ -1,5 +1,6 @@
 # data and artefacts
-/data/
+/data/*
+!/data/test_manifest.json
 artefacts/
 runs/
 *.pt

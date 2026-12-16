@@ -71,6 +71,7 @@ def main() -> None:
     parser.add_argument("--gpu", action="store_true", help="use GPU T4 x2")
     parser.add_argument("--input", action="append", default=[],
                         help="notebook whose output to attach (repeatable)")
+    parser.add_argument("--files", help="download only output files matching this regex")
     args = parser.parse_args(argv[:cut])
 
     if not (ROOT / "ml/scripts" / args.script).is_file():
@@ -101,7 +102,8 @@ def main() -> None:
         if re.search(r"complete|error|cancel", status, re.IGNORECASE):
             break
     out = ROOT / "artefacts" / slug
-    kaggle("kernels", "output", f"{owner}/{slug}", "-p", str(out), "-o")
+    only = ["--file-pattern", args.files] if args.files else []
+    kaggle("kernels", "output", f"{owner}/{slug}", "-p", str(out), "-o", *only)
     print(f"outputs in {out}")
     if not re.search("complete", status, re.IGNORECASE):
         sys.exit(1)
