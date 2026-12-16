@@ -64,25 +64,49 @@ async function main() {
   if (!navigator.mediaDevices) throw new Error('The camera needs an https:// address.');
 
   // Camera, backend and model load side by side; the picture shows as soon as it can.
-  const camera = navigator.mediaDevices
-    .getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } } })
-    .then(async (stream) => {
-      video.srcObject = stream;
-      await video.play();
-    });
+  let facing = localStorage.getItem('camera') === 'user' ? 'user' : 'environment';
+  let switching = false;
+  const openCamera = async (side) => {
+    video.srcObject = await navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: side, width: { ideal: 640 }, height: { ideal: 480 } } });
+    await video.play();
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    facing = side;
+    video.classList.toggle('mirrored', side === 'user');
+    localStorage.setItem('camera', side);
+  };
+  const camera = openCamera(facing);
   const model = initBackend(params.get('backend')).then(async (backend) => ({
     backend,
     pipeline: await createPipeline(modeKey, { rung, onProgress: (p) => { $('#progress').value = p; } }),
   }));
   const [, { backend, pipeline }] = await Promise.all([camera, model]);
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-  draw(canvas, (await pipeline.step(video)).boxes);
+  draw(canvas, (await pipeline.step(video)).boxes, facing === 'user');
   const ready = performance.now(); // counted from the start of the page load
   $('#progress').hidden = true;
   message.textContent = backend === 'wasm' ? 'WebGL is not in use; running on WASM.' : '';
   $('#card').hidden = false;
+  const flip = $('#flip');
+  flip.hidden = false;
+  flip.onclick = async () => {
+    const previous = facing;
+    switching = true;
+    flip.disabled = true;
+    message.textContent = '';
+    // Many phones cannot open the second camera until the first one is released.
+    video.srcObject.getTracks().forEach((track) => track.stop());
+    try {
+      await openCamera(previous === 'user' ? 'environment' : 'user');
+    } catch (e) {
+      message.textContent = explain(e);
+      await openCamera(previous);
+    }
+    meter.reset();
+    switching = false;
+    flip.disabled = false;
+  };
 
   const meter = createMeter();
   document.addEventListener('visibilitychange', () => meter.reset());
@@ -96,8 +120,10 @@ async function main() {
   let results = null;
 
   startLoop(video, async () => {
+    if (switching || !video.videoWidth) return;
     const { boxes, timings } = await pipeline.step(video);
-    draw(canvas, boxes);
+    if (switching) return;
+    draw(canvas, boxes, facing === 'user');
     meter.add(performance.now());
     if (!document.hidden && meter.shouldShrink()) await pipeline.shrink();
     const view = statsView({

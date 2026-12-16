@@ -1,5 +1,6 @@
 // Boxes with a filled label. Sizes follow the camera resolution, so they look alike on any phone.
-export function draw(canvas, boxes) {
+// `mirrored` flips box positions to match a mirrored front-camera picture; the text stays readable.
+export function draw(canvas, boxes, mirrored = false) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const unit = Math.max(canvas.width, canvas.height) / 640;
@@ -9,7 +10,7 @@ export function draw(canvas, boxes) {
   ctx.lineWidth = 2.5 * unit;
   const taken = [];
   for (const b of boxes) {
-    const [x, y, w, h] = [b.x * canvas.width, b.y * canvas.height, b.w * canvas.width, b.h * canvas.height];
+    const [x, y, w, h] = [(mirrored ? 1 - b.x - b.w : b.x) * canvas.width, b.y * canvas.height, b.w * canvas.width, b.h * canvas.height];
     const color = b.cls === 'hand' ? '#fbbf24' : '#4ade80';
     ctx.strokeStyle = color;
     ctx.beginPath();
