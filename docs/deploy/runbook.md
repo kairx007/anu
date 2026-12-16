@@ -1,5 +1,7 @@
 # Deploy
 
+**Current host: Amplify.** Run `aws login`, then `scripts/deploy-amplify.sh`. The CloudFront steps below need a verified account.
+
 ```bash
 aws login
 scripts/deploy.sh                                        # creates the stack the first time
