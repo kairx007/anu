@@ -34,7 +34,7 @@ export async function createPipeline(modeKey, { onProgress, rung = 's3' } = {}) 
     const data = await output.data();
     const t2 = performance.now();
     const [, grid, , channels] = output.shape;
-    let boxes = nms(decode(data, { grid, channels, classChannels: mode.classChannels }));
+    let boxes = nms(decode(data, { grid, channels, classChannels: mode.classChannels, threshold: mode.threshold }));
     const t3 = performance.now();
     if (gesture) {
       const hands = boxes.filter((b) => b.cls === 'hand').slice(0, MAX_HANDS);

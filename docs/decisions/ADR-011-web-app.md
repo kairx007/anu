@@ -15,3 +15,15 @@
 | Reload with the server stopped and HTTP cache cleared | works |
 
 To repeat on the phone and on the deployed HTTPS URL.
+
+## Score cut-off for Quick: 0.65
+
+Reported: the app drew "person" on things that were not people. Measured on 2026-12-16 with the s3 model on 500 random COCO val2017 photos (250 with no person, 250 with people):
+
+| Cut-off | Person-free photos with a box | Boxes on a real person | People found (at least 3% of the photo) |
+|---|---|---|---|
+| 0.50 | 12.8% | 68% | 81% |
+| 0.60 | 8.8% | 77% | 79% |
+| 0.65 | 5.2% | 83% | 77% |
+
+Also requiring "person" to be the highest of the 80 classes changed these by at most 1 point, so it was not added.

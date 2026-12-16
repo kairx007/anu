@@ -9,6 +9,7 @@ export const MODES = {
     detector: '/models/quick/s3/detector/model.json',
     detectorSmall: null, // 288 px graph, not exported yet
     input: 352,
+    threshold: 0.65, // the model authors' value; 0.5 gave far more false boxes (ADR-011)
     classChannels: { person: 5 },
     gesture: null,
   },
@@ -19,6 +20,7 @@ export const MODES = {
     detector: '/models/full/s3/detector/model.json',
     detectorSmall: null,
     input: 352,
+    threshold: 0.5, // to be chosen on the validation set once trained
     classChannels: { person: 5, hand: 6 },
     gesture: '/models/full/s3/gesture/model.json',
   },
