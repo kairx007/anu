@@ -1,1 +1,6 @@
-{}
+{
+  "tiny": {
+    "s3": { "person_ap50": 0.411, "hand_ap50": 0.903 },
+    "small": { "person_ap50": 0.427, "hand_ap50": 0.944 }
+  }
+}
