@@ -16,9 +16,9 @@ async function warmUp(model, size) {
   tf.dispose([zero, out]);
 }
 
-export async function createPipeline(modeKey, { onProgress } = {}) {
+export async function createPipeline(modeKey, { onProgress, rung = 's3' } = {}) {
   const mode = MODES[modeKey];
-  let detector = await loadModel(mode.detector, onProgress);
+  let detector = await loadModel(mode.detector.replace('/s3/', `/${rung}/`), onProgress);
   const gesture = mode.gesture ? await loadModel(mode.gesture, onProgress) : null;
   let size = mode.input;
   await warmUp(detector, size);
@@ -34,7 +34,7 @@ export async function createPipeline(modeKey, { onProgress } = {}) {
     const data = await output.data();
     const t2 = performance.now();
     const [, grid, , channels] = output.shape;
-    let boxes = nms(decode(data, { grid, channels, classChannels: mode.classChannels }));
+    let boxes = nms(decode(data, { grid, channels, classChannels: mode.classChannels, threshold: mode.threshold }));
     const t3 = performance.now();
     if (gesture) {
       const hands = boxes.filter((b) => b.cls === 'hand').slice(0, MAX_HANDS);

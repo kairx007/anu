@@ -6,10 +6,10 @@ Two modes: **Quick** (pretrained FastestDet, person only) and **Full** (person, 
 
 Plan: [docs/plan/00-overview.md](docs/plan/00-overview.md)
 
-## Run the smoke test
+## Run the app
 
 ```bash
-cd web && npm ci && npm run dev     # then open http://localhost:5173/smoke.html
+cd web && npm ci && npm run dev     # then open http://localhost:5173/  (add ?demo=1 to switch model sizes)
 ```
 
 On a phone, forward port 5173 in `chrome://inspect/#devices` and open the same URL (the camera needs `localhost` or HTTPS).
